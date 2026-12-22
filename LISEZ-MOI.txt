@@ -1,0 +1,16 @@
+SIR-FR — première version connectée
+
+Fichiers :
+- index.html : connexion et espace étudiant
+- admin.html : connexion et espace administrateur
+- config.js : URL Supabase et clé publishable du projet SIR-FR
+
+Cette version utilise Supabase Auth et les tables existantes : profiles, courses, enrollments, lessons, quizzes et quiz_attempts.
+
+Limites connues de cette étape :
+- La création/invitation des comptes étudiants n'est pas encore intégrée. Elle nécessite une fonction serveur sécurisée ; aucune clé secrète Supabase ne doit être placée dans le navigateur.
+- L'interface quiz affiche les quiz publiés mais ne soumet pas encore les réponses. Les colonnes complètes de quiz_questions et les règles RLS doivent être validées avant d'activer la correction.
+- Les étudiants ne voient que les cours publiés auxquels ils sont inscrits, sous réserve que les politiques RLS du projet autorisent ces lectures.
+- Les actions d'administration dépendent des politiques RLS déjà configurées.
+
+Ouvrir index.html pour l'espace étudiant et admin.html pour l'administration. Héberger les trois fichiers ensemble sur un hébergement HTTPS pour une utilisation en ligne. Le projet Supabase doit rester le projet SIR-FR.
