@@ -1,16 +1,38 @@
-SIR-FR — première version connectée
+SIR-FR — VERSION BILINGUE + GESTION DES ÉTUDIANTS
 
-Fichiers :
-- index.html : connexion et espace étudiant
-- admin.html : connexion et espace administrateur
-- config.js : URL Supabase et clé publishable du projet SIR-FR
+CONTENU DU DOSSIER
+- index.html : espace étudiant avec choix Français / English.
+- admin.html : administration bilingue + formulaire d'ajout d'étudiant.
+- config.js : configuration publique existante de votre projet Supabase (ne pas remplacer).
+- supabase/functions/create-student/index.ts : fonction serveur sécurisée de création/invitation et attribution des cours.
 
-Cette version utilise Supabase Auth et les tables existantes : profiles, courses, enrollments, lessons, quizzes et quiz_attempts.
+1) METTRE À JOUR LE SITE GITHUB
+1. Décompressez ce ZIP sur votre ordinateur.
+2. Ouvrez le dépôt GitHub sir-fr.
+3. Remplacez index.html et admin.html par les deux nouveaux fichiers.
+4. Conservez config.js tel quel. Ne mettez jamais une clé service_role dans GitHub.
+5. Validez (Commit changes) et attendez le déploiement GitHub Pages.
 
-Limites connues de cette étape :
-- La création/invitation des comptes étudiants n'est pas encore intégrée. Elle nécessite une fonction serveur sécurisée ; aucune clé secrète Supabase ne doit être placée dans le navigateur.
-- L'interface quiz affiche les quiz publiés mais ne soumet pas encore les réponses. Les colonnes complètes de quiz_questions et les règles RLS doivent être validées avant d'activer la correction.
-- Les étudiants ne voient que les cours publiés auxquels ils sont inscrits, sous réserve que les politiques RLS du projet autorisent ces lectures.
-- Les actions d'administration dépendent des politiques RLS déjà configurées.
+2) INSTALLER LA FONCTION SÉCURISÉE SUPABASE (OBLIGATOIRE POUR AJOUTER DES ÉTUDIANTS)
+Le formulaire d'ajout ne peut pas créer un utilisateur Auth depuis le navigateur. Il appelle donc la fonction serveur create-student.
 
-Ouvrir index.html pour l'espace étudiant et admin.html pour l'administration. Héberger les trois fichiers ensemble sur un hébergement HTTPS pour une utilisation en ligne. Le projet Supabase doit rester le projet SIR-FR.
+- Dans Supabase, ouvrez Edge Functions et créez une fonction nommée exactement : create-student.
+- Collez le contenu de supabase/functions/create-student/index.ts dans son éditeur, puis déployez-la.
+- Dans les secrets de la fonction, ajoutez SUPABASE_SERVICE_ROLE_KEY avec la clé service_role du projet. Cette clé doit rester exclusivement dans les secrets Supabase : ne la collez ni dans GitHub, ni dans config.js, ni dans le code HTML, ni dans une conversation.
+- SUPABASE_URL et SUPABASE_ANON_KEY sont normalement fournis par l'environnement Supabase. Si le tableau de bord les signale manquants, ajoutez-les dans les secrets à partir des valeurs du projet.
+
+3) AUTORISER LE LIEN DE RETOUR ET LES E-MAILS
+- Dans Authentication > URL Configuration, ajoutez https://sir-77.github.io/sir-fr/ à la liste des Redirect URLs.
+- Configurez l'envoi d'e-mails (SMTP / fournisseur d'e-mail) dans Supabase Auth. Sans service e-mail correctement configuré, l'invitation ne pourra pas être remise à l'étudiant.
+
+4) UTILISATION
+- Ouvrez https://sir-77.github.io/sir-fr/admin.html et connectez-vous avec votre compte administrateur habituel.
+- Dans Étudiants, saisissez le nom et l'adresse e-mail, puis sélectionnez un ou plusieurs cours (Ctrl + clic sur Windows pour plusieurs cours).
+- Cliquez sur « Créer le compte et envoyer l'invitation ». L'étudiant reçoit un e-mail pour définir son mot de passe.
+- Le choix Français / English est mémorisé sur l'appareil. Les titres, leçons, quiz et PDF que vous avez créés ne sont pas traduits ni modifiés.
+
+SÉCURITÉ
+La fonction vérifie le JWT de la personne connectée et son droit administrateur via is_admin() avant d'utiliser la clé service_role côté serveur. Ne désactivez pas cette vérification et ne rendez pas le bucket course-pdfs public.
+
+À SAVOIR
+Le code du site et celui de la fonction sont préparés dans ce ZIP, mais l'ajout d'étudiants ne sera opérationnel qu'après le déploiement de la fonction et la configuration des e-mails/URL de retour dans Supabase. Les pages actuelles et la consultation des PDF sont conservées.
